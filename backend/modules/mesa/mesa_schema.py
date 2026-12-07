@@ -20,6 +20,7 @@ class MesaCreate(BaseModel):
 class MesaResponse(MesaBase):
     id: int
     nombre: Optional[str] = None
+    tiene_cliente: bool = Field(False, description="Indica si el movimiento tiene un cliente asociado")
 
     model_config = ConfigDict(from_attributes=True)
 

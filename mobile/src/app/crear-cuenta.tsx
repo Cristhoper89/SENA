@@ -20,7 +20,6 @@ const CLIENT_ROLE_ID = 5;
 export default function CrearCuentaScreen() {
   const router = useRouter();
   const [nombre, setNombre] = useState('');
-  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [telefono, setTelefono] = useState('');
   const [password, setPassword] = useState('');
@@ -31,17 +30,12 @@ export default function CrearCuentaScreen() {
 
   const handleRegister = async () => {
     const cleanName = nombre.trim();
-    const cleanUsername = username.trim();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = telefono.trim();
     const cleanPassword = password.trim();
 
-    if (!cleanName || !cleanUsername || !cleanEmail || !cleanPassword || !confirmPassword) {
+    if (!cleanName || !cleanEmail || !cleanPassword || !confirmPassword) {
       setMessage({ text: 'Completa todos los campos obligatorios.', type: 'error' });
-      return;
-    }
-    if (cleanUsername.length < 4) {
-      setMessage({ text: 'El usuario debe tener al menos 4 caracteres.', type: 'error' });
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -69,7 +63,6 @@ export default function CrearCuentaScreen() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: cleanUsername,
           email: cleanEmail,
           nombre: cleanName,
           telefono: cleanPhone || null,
@@ -156,10 +149,6 @@ export default function CrearCuentaScreen() {
           ) : null}
 
           {renderInput('Nombre', nombre, setNombre, 'Tu nombre completo', { required: true })}
-          {renderInput('Usuario', username, setUsername, 'Mínimo 4 caracteres', {
-            autoCapitalize: 'none',
-            required: true,
-          })}
           {renderInput('Correo electrónico', email, setEmail, 'correo@ejemplo.com', {
             autoCapitalize: 'none',
             keyboardType: 'email-address',

@@ -41,15 +41,9 @@ async def activate_public_mesa(
     current_user: dict = Depends(get_current_user),
 ):
     customer_id = current_user["id"] if current_user["role_name"] == "Cliente" else None
-    mesa = await MesaService(db).activar_mesa_por_qr(mesa_id, customer_id)
+    await MesaService(db).activar_mesa_por_qr(mesa_id, customer_id)
     await notify_mesa_change(db)
-    return {
-        "mesa_id": mesa["id"],
-        "mesa_nombre": mesa["nombre"] or f"Mesa {mesa['id']}",
-        "activa": True,
-        "total": 0,
-        "items": [],
-    }
+    return await CartaService(db).get_mesa_status(mesa_id)
 
 
 @router.post(

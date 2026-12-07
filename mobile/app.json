@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "La Cabaña",
+    "name": "ServicioContigo",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,8 +12,9 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#5B2C12",
-        "foregroundImage": "./assets/images/android-icon-foreground.png"
+        "backgroundColor": "#062538",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.cristhoper89.mobile"

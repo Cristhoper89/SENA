@@ -20,14 +20,16 @@ class MesaService:
         logger.info("SQL Nativo: Consultando todas las mesas.")
         query = text("""
             SELECT
-                id,
-                nombre,
-                estado,
-                hora_inicio,
-                tipo,
-                id_mov
+                mesa.id,
+                mesa.nombre,
+                mesa.estado,
+                mesa.hora_inicio,
+                mesa.tipo,
+                mesa.id_mov,
+                COALESCE(movimiento.id_cliente IS NOT NULL, FALSE) AS tiene_cliente
             FROM mesa
-            ORDER BY id ASC;
+            LEFT JOIN movimiento ON movimiento.id = mesa.id_mov
+            ORDER BY mesa.id ASC;
         """)
         result = await self.db.execute(query)
         return [dict(row) for row in result.mappings().all()]
@@ -266,10 +268,51 @@ class MesaService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Los pedidos por QR están disponibles para mesas, no para la barra.",
             )
-        if mesa["estado"] is not False or mesa["id_mov"] is not None:
+
+        if mesa["estado"] is True and mesa["id_mov"] is not None:
+            movement = (await self.db.execute(
+                text("""
+                    SELECT id, estado, id_cliente
+                    FROM movimiento
+                    WHERE id = :id
+                    FOR UPDATE;
+                """),
+                {"id": mesa["id_mov"]},
+            )).mappings().first()
+            if movement is None or movement["estado"] is not True:
+                await self.db.rollback()
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="La mesa ya no tiene una cuenta activa.",
+                )
+
+            if movement["id_cliente"] is None and id_cliente is not None:
+                await self.db.execute(
+                    text("""
+                        UPDATE movimiento
+                        SET id_cliente = :id_cliente
+                        WHERE id = :id AND id_cliente IS NULL;
+                    """),
+                    {"id": movement["id"], "id_cliente": id_cliente},
+                )
+                await self.db.commit()
+                return dict(mesa)
+
+            if movement["id_cliente"] == id_cliente and id_cliente is not None:
+                await self.db.commit()
+                return dict(mesa)
+
+            await self.db.rollback()
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Esta mesa ya está ocupada. Escanea el QR de una mesa disponible.",
+                detail="Esta mesa ya está vinculada con otro cliente.",
+            )
+
+        if mesa["id_mov"] is not None:
+            await self.db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Esta mesa no está disponible para vincularse.",
             )
 
         return await self.cambiar_estado_mesa(target_mesa_id, True, id_cliente)

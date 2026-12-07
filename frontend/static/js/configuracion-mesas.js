@@ -140,6 +140,13 @@ function estaDisponible(mesa) {
     return mesa.estado === false && mesa.id_mov == null;
 }
 
+function puedeVerQr(mesa) {
+    return mesa.tipo === "mesa" && (
+        estaDisponible(mesa)
+        || (mesa.estado === true && mesa.tiene_cliente === false)
+    );
+}
+
 function tipoSeleccionado() {
     const opcion = form.querySelector('input[name="tipoMesa"]:checked');
     return opcion && opcion.value === "barra" ? "barra" : "mesa";
@@ -240,6 +247,7 @@ function renderizarTabla() {
     tabla.innerHTML = visibles.map(mesa => {
         const barra = esBarra(mesa);
         const disponible = estaDisponible(mesa);
+        const puedeGenerarQr = puedeVerQr(mesa);
         const ocupada = mesa.estado === true;
         const nombre = escapeHtml(nombreMesa(mesa));
         const tipo = barra ? "Barra" : "Mesa";
@@ -263,7 +271,7 @@ function renderizarTabla() {
                 </td>
                 <td class="mesa-config-actions-cell">
                     <div class="mesa-config-actions">
-                        ${mesa.tipo === "mesa" && disponible ? `
+                        ${puedeGenerarQr ? `
                             <button class="mesa-config-icon-button" type="button" data-action="qr" data-id="${mesa.id}" title="Ver QR de ${nombre}" aria-label="Ver QR de ${nombre}">
                                 <i data-lucide="qr-code"></i>
                             </button>
@@ -389,7 +397,9 @@ async function guardar(event) {
         // Misma actualización local que la app: reemplaza o agrega y ordena por id.
         if (guardada && guardada.id != null) {
             estado.mesas = editando
-                ? estado.mesas.map(mesa => mesa.id === guardada.id ? guardada : mesa)
+                ? estado.mesas.map(mesa => mesa.id === guardada.id
+                    ? { ...guardada, tiene_cliente: mesa.tiene_cliente }
+                    : mesa)
                 : [...estado.mesas, guardada].sort((a, b) => a.id - b.id);
             renderizar();
         } else {

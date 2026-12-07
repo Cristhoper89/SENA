@@ -360,7 +360,7 @@ export default function CartaScreen() {
           </Pressable>
         )}
         <View style={styles.brand}>
-          <Text style={styles.brandEyebrow}>LA CABAÑA</Text>
+          <Text style={styles.brandEyebrow}>SERVICIOCONTIGO</Text>
           <Text style={styles.brandTitle}>Nuestra carta</Text>
         </View>
         {sessionReady && isAuthenticated && (

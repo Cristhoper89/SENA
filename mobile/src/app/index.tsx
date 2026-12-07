@@ -23,6 +23,7 @@ import {
   SESSION_EXPIRED_MESSAGE,
   setAccessToken,
 } from '../constants/api';
+import { BRAND_LOGO } from '../constants/brand';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -142,10 +143,10 @@ export default function LoginScreen() {
           {/* Header */}
           <View style={styles.header}>
             <Image
-              source={require('../../assets/images/restaurant-logo.png')}
+              source={BRAND_LOGO}
               style={styles.logo}
               resizeMode="contain"
-              accessibilityLabel="Logo de La Cabaña"
+              accessibilityLabel="Logo de ServicioContigo"
             />
             <Text style={styles.title}>Bienvenido</Text>
             <Text style={styles.subtitle}>Ingrese sus credenciales para acceder al sistema.</Text>

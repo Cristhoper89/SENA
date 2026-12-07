@@ -7,6 +7,7 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { apiRequest, clearAccessToken } from '../constants/api';
+import { BRAND_LOGO } from '../constants/brand';
 
 type RoleName = 'Administrador' | 'Cajero' | 'Mesero' | 'Cocina' | 'Cliente';
 
@@ -155,10 +156,10 @@ export default function HeaderNavbar({ menuOnly = false }: { menuOnly?: boolean 
         <>
           <View style={styles.logoContainer}>
             <Image
-              source={require('../../assets/images/restaurant-logo.png')}
+              source={BRAND_LOGO}
               style={styles.brandLogo}
               resizeMode="contain"
-              accessibilityLabel="Logo de La Cabaña"
+              accessibilityLabel="Logo de ServicioContigo"
             />
           </View>
 
